@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python -B -m capsulearena_export client --client 'D:/Games/SDGO' --output 'D:/local/original-sd-resources.zip'
 ```
 
-生成的 ZIP 根目录包含 pack.mcmeta 和 assets，可直接放入 Minecraft Java 1.21.1 的 resourcepacks 目录。由 Capsule Arena 的外部内容加载器管理时，将输出设为资源包文件夹，并把它放到该实例配置的内容根目录下。默认资源命名空间沿用兼容部署的 sdgocraft，媒体根为 sdgo。其他配置可用 --identity 指定框架的 content-identity.json。
+生成的 ZIP 根目录包含 pack.mcmeta 和 assets。把 ZIP 放入 Minecraft Java 1.21.1 的 resourcepacks 目录，然后在「选项 → 资源包」启用。需要覆盖同名资源时，把导出的包移到已选列表顶部。由 Capsule Arena 的外部内容加载器管理时，将输出设为资源包文件夹，并把它放到该实例配置的内容根目录下。默认资源命名空间沿用兼容部署的 sdgocraft，媒体根为 sdgo。其他配置可用 --identity 指定框架的 content-identity.json。
 
 支持导出贴图和音效。指定 --select texture:1870 或 --select audio:0006 可只生成所选资源；可重复指定。导出报告记录本次使用的兼容索引和输出数量。
 
@@ -41,3 +41,13 @@ python -B -m tests.smoke --framework 'D:/projects/CapsuleArenaCombatPort'
 ```
 
 验证脚本在临时目录生成自制样例，核对输出结构、输入哈希及已有输出的保护。
+
+### Minecraft 客户端验收
+
+在本机选定客户端目录，用下面的命令生成独立测试输入。测试目录放在测试用框架检出所在的同一磁盘，供测试脚本建立 ZIP 硬链接。该目录包含本地游戏资源，应留在 Git 仓库外。
+
+```powershell
+python -B -m tests.minecraft.prepare --client 'D:/Games/SDGO' --stage 'D:/local/exporter-acceptance'
+```
+
+在 Capsule Arena 的隔离测试检出中，先通过受管构建校验，再通过框架的 invoke_single_session.ps1 调用本仓库的 tests/minecraft/accept.ps1。传入测试输入目录、全新的证据目录和该实例自己的内容根列表。场景通过 Minecraft 的常规资源包选择读取 ZIP，也通过 Capsule Arena 的内容配置读取文件夹。它校验加载资源的来源和 SHA-256、GPU 贴图像素，以及已转换声音启动的 OpenAL 声道。
