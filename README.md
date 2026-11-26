@@ -34,10 +34,33 @@ python -B -m capsulearena_export pack --framework 'D:/projects/CapsuleArenaComba
 
 已有本地 PCM 文件时，audio 子命令也可通过框架编译器生成框架音频资源包。
 
+已有 `combatcontent:script-ai/1` 文档时，`ai` 子命令通过框架校验脚本成员的
+哈希和协议字段，并原样写入协议包。对局开始前，服务器会按已注册的接口再次校验。
+文档可以用 `actorProfiles` 声明脚本角色、机体编号和脚本使用的攻击距离。声明
+`actor.setsuccessionattackflg` 时，每个角色都需提供 `attackCadence`，以来源
+更新次数表示连击和单次攻击的停顿。使用这类包开房前，服务端必须已有对应机体及形态的数据。
+调用 `scene.searchlockplayer` 的脚本还需要为每个角色声明 `targetScanMode`。
+普通 AI 房的原版扫描配置使用值 2。
+
+```powershell
+python -B -m capsulearena_export ai --framework 'D:/projects/CapsuleArenaCombatPort' --program 'D:/local/prepared-ai/program.json' --output 'D:/local/ai-pack' --id 'demo:ai/practice' --license '<实际授权声明>'
+```
+
+可用 `--navigation-mesh` 附带已准备的 `combatcontent:navigation-mesh/1`
+文档。框架校验区域、矩阵和可选的有序邻接表，并将导航文档加入同一包的哈希清单。对局需要
+把导航坐标系绑定到实际场地。
+调用 `actor.setmoveshotpos` 的脚本需要在已绑定的导航文档里声明
+`firingPositions`。该字段保留地图的射击候选点，以及每个目标区域的点索引顺序。
+导出器校验并按原字节打包已准备好的文档。
+
 已有 `combatcontent:map-start-poses/1` 资料时，可以用 `map-starts`
 校验并打包。每张地图的资料提供 0 至 11 的落点坐标和方向。可在同一目录另放
 `combatcontent:map-start-placement/1`，将某组点绑定到实际 Minecraft 维度、
 场地原点和单位比例。导出器会拒绝重复维度、缺失槽位和无法解析的引用。
+
+同一命令也接收已准备好的 `combatcontent:map-transports/1` 和
+`combatcontent:map-transport-placement/1` 文档。前者保留每张地图的定向触发区、
+推进方向、速度和持续时间。后者指定这张地图对应的 Minecraft 维度、原点和单位比例。
 
 ```powershell
 python -B -m capsulearena_export map-starts --framework 'D:/projects/CapsuleArenaCombatPort' --documents 'D:/local/prepared-maps' --output 'D:/local/arena-map-pack' --id 'demo:maps/starts' --license '<实际授权声明>'

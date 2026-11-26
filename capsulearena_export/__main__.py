@@ -136,6 +136,25 @@ def export_client(client: Path, output: Path, identity: Path | None, selection: 
     return report
 
 
+def export_ai(framework: Path, program: Path, output: Path, pack_id: str, license_label: str,
+              navigation_mesh: Path | None = None) -> None:
+    """Import prepared protocol data only; raw client/script recovery is out of scope."""
+    framework, program = framework.resolve(strict=True), program.resolve(strict=True)
+    inputs = [framework, program.parent]
+    mesh_arguments = []
+    if navigation_mesh is not None:
+        navigation_mesh = navigation_mesh.resolve(strict=True)
+        inputs.append(navigation_mesh.parent)
+        mesh_arguments.append(f"-PaiNavigationMesh={navigation_mesh}")
+    output = new_output(output, *inputs)
+    with TemporaryDirectory(prefix=".capsulearena-ai-", dir=output.parent) as temporary:
+        staging = Path(temporary) / "ai-pack"
+        run_framework(framework, "importScriptAiPack", f"-PaiProgram={program}",
+                      f"-PaiPackOutput={staging}", f"-PaiPackId={pack_id}", f"-PaiPackLicense={license_label}",
+                      *mesh_arguments)
+        publish(staging, output)
+
+
 def export_map_starts(framework: Path, documents: Path, output: Path, pack_id: str,
                       license_label: str) -> None:
     """Package externally prepared map poses and placements."""
@@ -154,14 +173,18 @@ def main() -> None:
     commands = cli.add_subparsers(dest="command", required=True)
     pack = commands.add_parser("pack", help="compile and verify a prepared source tree")
     audio = commands.add_parser("audio", help="convert extracted PCM WAVE carriers")
-    starts = commands.add_parser("map-starts", help="package prepared map start poses and placements")
-    for command in (pack, audio, starts):
+    ai = commands.add_parser("ai", help="validate and package an already prepared script AI protocol document")
+    starts = commands.add_parser("map-starts", help="package prepared map starts, transport volumes and placements")
+    for command in (pack, audio, ai, starts):
         command.add_argument("--framework", required=True, type=Path)
         command.add_argument("--output", required=True, type=Path)
         command.add_argument("--license", required=True, help="license or permission declaration for the input")
     pack.add_argument("--source", required=True, type=Path, help="prepared original SD content tree")
     audio.add_argument("--identity", required=True, type=Path, help="Capsule Arena content-identity.json")
     audio.add_argument("--sample", required=True, type=Path, action="append", help="an extracted .wav or WAVE .zsd")
+    ai.add_argument("--program", required=True, type=Path, help="prepared combatcontent:script-ai/1 host-data JSON")
+    ai.add_argument("--id", required=True, help="protocol pack identity")
+    ai.add_argument("--navigation-mesh", type=Path, help="prepared combatcontent:navigation-mesh/1 host-data JSON")
     starts.add_argument("--documents", required=True, type=Path, help="directory of prepared map host-data JSON documents")
     starts.add_argument("--id", required=True, help="protocol pack identity")
     client = commands.add_parser("client", help="convert compatible local client media into a Minecraft resource pack")
@@ -175,6 +198,8 @@ def main() -> None:
             export_pack(args.framework, args.source, args.output, args.license)
         elif args.command == "audio":
             export_audio(args.framework, args.identity, args.sample, args.output, args.license)
+        elif args.command == "ai":
+            export_ai(args.framework,args.program,args.output,args.id,args.license,args.navigation_mesh)
         elif args.command == "map-starts":
             export_map_starts(args.framework, args.documents, args.output, args.id, args.license)
         else:
