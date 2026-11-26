@@ -34,6 +34,15 @@ python -B -m capsulearena_export pack --framework 'D:/projects/CapsuleArenaComba
 
 已有本地 PCM 文件时，audio 子命令也可通过框架编译器生成框架音频资源包。
 
+已有 `combatcontent:map-start-poses/1` 资料时，可以用 `map-starts`
+校验并打包。每张地图的资料提供 0 至 11 的落点坐标和方向。可在同一目录另放
+`combatcontent:map-start-placement/1`，将某组点绑定到实际 Minecraft 维度、
+场地原点和单位比例。导出器会拒绝重复维度、缺失槽位和无法解析的引用。
+
+```powershell
+python -B -m capsulearena_export map-starts --framework 'D:/projects/CapsuleArenaCombatPort' --documents 'D:/local/prepared-maps' --output 'D:/local/arena-map-pack' --id 'demo:maps/starts' --license '<实际授权声明>'
+```
+
 ## 机体展示和协议同步
 
 客户端直出入口生成媒体资源包。机体名称来自框架机体目录，物品图标由框架从已配置的模型图标资源加载。机体头部预览由内容准备流程批量渲染并随内容根加载。新机体或模型发生变化时，需要重新生成对应的预览资源。模型无独立头部时，发行流程记录实际使用的视图。
