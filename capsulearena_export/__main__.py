@@ -1,4 +1,4 @@
-"""Export locally supplied original SD resources to the SD Craft formats."""
+"""Export locally supplied original SD resources to the Capsule Arena formats."""
 from __future__ import annotations
 
 import argparse
@@ -10,15 +10,18 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from .client_resources import build_resource_pack, zip_resource_pack
+
 REPO = Path(__file__).resolve().parents[1]
 CONVERTER = ":legacy-model-converter:"
 TOKEN = re.compile(r"[a-z0-9_][a-z0-9_.-]*")
+UNSUPPORTED_RAW_INPUTS = {".gdt", ".zdx", ".zpk", ".exe", ".dll"}
 
 
 def run_framework(framework: Path, task: str, *properties: str) -> None:
     runner = framework / ".minecraft-mod-testing/minecraft_mod_testing.py"
     if not runner.is_file() or not (framework / "tools/legacy-model-converter/build.gradle").is_file():
-        raise ValueError("Select the SD Craft checkout with its managed pack converter")
+        raise ValueError("Select the Capsule Arena checkout with its managed pack converter")
     subprocess.run([
         sys.executable, str(runner), "--project", str(framework), "gradle", "--",
         CONVERTER + task, *properties, "--console=plain",
@@ -44,7 +47,7 @@ def content_identity(path: Path) -> tuple[str, str]:
     with path.open(encoding="utf-8-sig") as stream:
         value = json.load(stream)
     if not isinstance(value, dict) or value.get("format") != "capsule-arena-content-identity" or value.get("version") != 1:
-        raise ValueError("Unsupported SD Craft content identity")
+        raise ValueError("Unsupported Capsule Arena content identity")
     namespace, root = value.get("namespace"), value.get("root")
     if not all(isinstance(part, str) and TOKEN.fullmatch(part) for part in (namespace, root)):
         raise ValueError("Invalid namespace or media root in the content identity")
@@ -57,8 +60,12 @@ def export_pack(framework: Path, source: Path, output: Path, license_label: str)
     content_identity(identity)
     if not (source / "assets").is_dir():
         raise ValueError("Supply the prepared local content tree with its assets folder")
+    for tree in (source / "assets", source / "data"):
+        for file in tree.rglob("*"):
+            if file.suffix.lower() in UNSUPPORTED_RAW_INPUTS and file.is_file():
+                raise ValueError(f"Prepared content contains a raw client or table file: {file.relative_to(source)}")
     output = new_output(output, framework, source)
-    with TemporaryDirectory(prefix=".sdcraft-pack-", dir=output.parent) as temporary:
+    with TemporaryDirectory(prefix=".capsulearena-pack-", dir=output.parent) as temporary:
         staging = Path(temporary) / "collection"
         run_framework(
             framework, "exportPlayPacks", f"-PunitPackContentRoot={source}",
@@ -96,7 +103,7 @@ def export_audio(framework: Path, identity: Path, samples: list[Path], output: P
             "event": f"{namespace}:{root}.sfx.{name}",
         })
 
-    with TemporaryDirectory(prefix=".sdcraft-audio-", dir=output.parent) as temporary:
+    with TemporaryDirectory(prefix=".capsulearena-audio-", dir=output.parent) as temporary:
         working = Path(temporary)
         recipe = working / "recipe.json"
         recipe.write_text(json.dumps({
@@ -112,6 +119,23 @@ def export_audio(framework: Path, identity: Path, samples: list[Path], output: P
         publish(staging, output)
 
 
+def export_client(client: Path, output: Path, identity: Path | None, selection: list[str]) -> dict:
+    client = client.resolve(strict=True)
+    output = new_output(output, client)
+    namespace, root = content_identity(identity.resolve(strict=True)) if identity else ("sdgocraft", "sdgo")
+    with TemporaryDirectory(prefix=".capsulearena-client-", dir=output.parent) as temporary:
+        work = Path(temporary)
+        resources = work / "resources"
+        report = build_resource_pack(client, resources, namespace, root, selection)
+        if output.suffix.lower() == ".zip":
+            payload = work / "resources.zip"
+            zip_resource_pack(resources, payload)
+        else:
+            payload = resources
+        publish(payload, output)
+    return report
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -122,17 +146,25 @@ def main() -> None:
         command.add_argument("--output", required=True, type=Path)
         command.add_argument("--license", required=True, help="license or permission declaration for the input")
     pack.add_argument("--source", required=True, type=Path, help="prepared original SD content tree")
-    audio.add_argument("--identity", required=True, type=Path, help="SD Craft content-identity.json")
+    audio.add_argument("--identity", required=True, type=Path, help="Capsule Arena content-identity.json")
     audio.add_argument("--sample", required=True, type=Path, action="append", help="an extracted .wav or WAVE .zsd")
+    client = commands.add_parser("client", help="convert compatible local client media into a Minecraft resource pack")
+    client.add_argument("--client", required=True, type=Path, help="client directory containing GPackData.zpk")
+    client.add_argument("--output", required=True, type=Path, help="new .zip or resource pack directory")
+    client.add_argument("--identity", type=Path, help="optional alternate Capsule Arena content identity")
+    client.add_argument("--select", action="append", default=[], help="restrict to one texture:<name> or audio:<name>")
     args = cli.parse_args()
     try:
         if args.command == "pack":
             export_pack(args.framework, args.source, args.output, args.license)
-        else:
+        elif args.command == "audio":
             export_audio(args.framework, args.identity, args.sample, args.output, args.license)
+        else:
+            report = export_client(args.client, args.output, args.identity, args.select)
+            print(json.dumps(report["exported"], sort_keys=True))
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         cli.exit(1, f"Export failed: {error}\n")
-    print(f"SD Craft export: {args.output}")
+    print(f"Capsule Arena export: {args.output}")
 
 
 if __name__ == "__main__":

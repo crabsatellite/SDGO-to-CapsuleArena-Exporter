@@ -1,17 +1,71 @@
 """Exercise both routes with deterministic, original test fixtures."""
 import argparse
+import io
 import hashlib
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import wave
 
+from capsulearena_export.client_resources import build_resource_pack
+
 
 def files_under(root: Path) -> dict:
     return {p.relative_to(root): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in root.rglob("*") if p.is_file()}
+
+
+def verify_archive_scope(root: Path) -> None:
+    from PIL import Image
+
+    client = root / "synthetic client"
+    client.mkdir()
+    image = io.BytesIO()
+    Image.new("RGBA", (2, 2), (17, 34, 51, 128)).save(image, "PNG")
+    png = image.getvalue()
+
+    def chunk(data: bytes) -> bytes:
+        return struct.pack("<II", 0, 0) + data.ljust(512, bytes(1))
+
+    protected = bytes((249, 248, 1, 2))
+    archive = client / "GPackData.zpk"
+    archive.write_bytes(chunk(png) + chunk(protected))
+    identity = {
+        "version": 1, "source": "self-authored test", "archive_bytes": 1040, "chunk_bytes": 512,
+        "media": {
+            "texture:test": [0, 1, len(png), hashlib.sha256(png).hexdigest(), "png"],
+            "table:blocked": [1, 1, len(protected), hashlib.sha256(protected).hexdigest(), "gdt"],
+        },
+    }
+    profile = root / "synthetic-profile.json"
+    profile.write_text(json.dumps(identity), encoding="utf-8")
+    result = root / "decoded-image-pack"
+    build_resource_pack(client, result, "demo", "demo", ["texture:test"], profile)
+    assert (result / "pack.mcmeta").is_file()
+    with Image.open(result / "assets/demo/textures/demo/test.png") as decoded:
+        assert decoded.getpixel((0, 0)) == (17, 34, 51, 128)
+
+    blocked = root / "blocked-table-pack"
+    try:
+        build_resource_pack(client, blocked, "demo", "demo", ["table:blocked"], profile)
+    except ValueError as error:
+        assert "outside the compatible profile" in str(error)
+    else:
+        raise AssertionError("non-media member accepted")
+    assert not blocked.exists()
+
+    archive.write_bytes(chunk(png[:-1] + bytes((png[-1] ^ 1,))) + chunk(protected))
+    broken = root / "changed-media-pack"
+    try:
+        build_resource_pack(client, broken, "demo", "demo", ["texture:test"], profile)
+    except ValueError as error:
+        assert "digest differs" in str(error)
+    else:
+        raise AssertionError("changed media accepted")
+    assert not (broken / "pack.mcmeta").exists()
 
 
 def main() -> None:
@@ -21,6 +75,7 @@ def main() -> None:
     framework = args.framework.resolve(strict=True)
     with TemporaryDirectory(prefix="sdcraft exporter smoke ") as temporary:
         root = Path(temporary)
+        verify_archive_scope(root)
         source = root / "prepared assets"
         engine = source / "assets/demo/demo"
         for directory in ("units", "animations", "runtime"):
@@ -38,7 +93,7 @@ def main() -> None:
             stream.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
             stream.writeframes(b"\x00\x00\x00\x10\x00\x00\x00\xf0" * 16)
 
-        launch = [sys.executable, "-B", "-m", "sdcraft_export"]
+        launch = [sys.executable, "-B", "-m", "capsulearena_export"]
         common = ["--framework", str(framework), "--license", "CC0-1.0"]
         audio = root / "audio resources"
         pack = root / "play pack"
@@ -57,6 +112,15 @@ def main() -> None:
         assert (audio / asset["asset"]).read_bytes().startswith(b"CCAU")
         assert (audio / "pack.mcmeta").is_file()
 
+        raw_table = engine / "runtime/encoded-sample.gdt"
+        raw_table.write_bytes(bytes((249, 248, 1, 2)))
+        blocked_pack = root / "blocked prepared source"
+        refusal = subprocess.run([
+            *launch, "pack", *common, "--source", str(source), "--output", str(blocked_pack),
+        ], capture_output=True)
+        assert refusal.returncode != 0 and not blocked_pack.exists()
+        raw_table.unlink()
+
         saved = files_under(pack)
         refusal = subprocess.run([*launch, *pack_args], capture_output=True)
         assert refusal.returncode != 0 and files_under(pack) == saved
@@ -69,7 +133,7 @@ def main() -> None:
             "--sample", str(unsupported), "--output", str(rejected_audio),
         ], capture_output=True)
         assert refusal.returncode != 0 and not rejected_audio.exists()
-        print("PASS prepared source export and verification, PCM binding, unchanged inputs, and rejected output cases")
+        print("PASS direct media allowlist, hash refusal, prepared pack validation, and PCM resource export")
 
 
 if __name__ == "__main__":
