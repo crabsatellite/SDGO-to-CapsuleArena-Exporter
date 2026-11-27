@@ -62,6 +62,10 @@ python -B -m capsulearena_export ai --framework 'D:/projects/CapsuleArenaCombatP
 `combatcontent:map-transport-placement/1` 文档。前者保留每张地图的定向触发区、
 推进方向、速度和持续时间。后者指定这张地图对应的 Minecraft 维度、原点和单位比例。
 
+同一命令接收 `combatcontent:map-hazards/1` 和
+`combatcontent:map-hazards-placement/1`。死亡区文档使用已解析的三轴碰撞
+边界，摆放记录指定维度、原点、比例以及同包的死亡区文档 ID。
+
 ```powershell
 python -B -m capsulearena_export map-starts --framework 'D:/projects/CapsuleArenaCombatPort' --documents 'D:/local/prepared-maps' --output 'D:/local/arena-map-pack' --id 'demo:maps/starts' --license '<实际授权声明>'
 ```
