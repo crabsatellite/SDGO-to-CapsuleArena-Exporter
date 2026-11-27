@@ -11,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .client_resources import build_resource_pack, zip_resource_pack
+from .collectibles import package_prepared, write_jukebox_pack
 
 REPO = Path(__file__).resolve().parents[1]
 CONVERTER = ":legacy-model-converter:"
@@ -192,6 +193,15 @@ def main() -> None:
     client.add_argument("--output", required=True, type=Path, help="new .zip or resource pack directory")
     client.add_argument("--identity", type=Path, help="optional alternate Capsule Arena content identity")
     client.add_argument("--select", action="append", default=[], help="restrict to one texture:<name> or audio:<name>")
+    jukebox = commands.add_parser("jukebox", help="export a playable jukebox pack from verified local client audio")
+    jukebox.add_argument("--client", type=Path, required=True)
+    jukebox.add_argument("--playlist", type=Path, required=True)
+    jukebox.add_argument("--namespace", required=True)
+    collectibles = commands.add_parser("collectibles", help="package prepared frozen figures and jukebox resources")
+    collectibles.add_argument("--prepared", type=Path, required=True)
+    for command in (jukebox, collectibles):
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--license", required=True)
     args = cli.parse_args()
     try:
         if args.command == "pack":
@@ -202,6 +212,16 @@ def main() -> None:
             export_ai(args.framework,args.program,args.output,args.id,args.license,args.navigation_mesh)
         elif args.command == "map-starts":
             export_map_starts(args.framework, args.documents, args.output, args.id, args.license)
+        elif args.command in ("jukebox", "collectibles"):
+            source = (args.client if args.command == "jukebox" else args.prepared).resolve(strict=True)
+            output = new_output(args.output, source)
+            with TemporaryDirectory(prefix=".capsulearena-collectibles-", dir=output.parent) as directory:
+                staging = Path(directory) / "pack"
+                if args.command == "jukebox":
+                    write_jukebox_pack(source, staging, args.playlist, args.namespace, args.license)
+                else:
+                    package_prepared(source, staging, args.license)
+                publish(staging, output)
         else:
             report = export_client(args.client, args.output, args.identity, args.select)
             print(json.dumps(report["exported"], sort_keys=True))

@@ -26,6 +26,17 @@ python -B -m capsulearena_export client --client 'D:/Games/SDGO' --output 'D:/lo
 
 ## 已准备好的资料树
 
+### 唱片与手办内容包
+
+`jukebox` 从兼容客户端导出选好的未加密音频，并生成 Minecraft 唱片、曲目定义和流式音频。播放清单是 JSON 数组，每条含 `id`、`audio`（例如 `audio:0006`）和 `title`，可选 `comparator`。该命令使用 FFprobe 测量时长。
+
+```powershell
+python -B -m capsulearena_export jukebox --client 'D:/Games/SDGO' --playlist 'D:/local/playlist.json' --namespace example_collection --license '<实际授权声明>' --output 'D:/local/example_collection'
+python -B -m capsulearena_export collectibles --prepared 'D:/local/prepared_figures' --license '<实际授权声明>' --output 'D:/local/figure_collection'
+```
+
+`collectibles` 封装已经准备好的手办网格、贴图与 `capsulearena-collectibles.json`。把输出目录放到服务端和客户端的 `capsulearena/collectibles/` 并重启。服务端可只安装相同的清单与数据文件。保留原有物品和实体 ID 可让旧存档沿用这些收藏品。
+
 如果已有按 Capsule Arena 协议整理的本地资料树，可以调用框架的受管编译器。工具以资料树中的 content-identity.json 选择目标，编译并校验后写出协议包。资料树中的原始 GDT、归档和程序文件会在编译前被拒绝。--license 填写适用于输入资料的授权声明。
 
 ```powershell
