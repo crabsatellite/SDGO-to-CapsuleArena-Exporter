@@ -35,7 +35,7 @@ python -B -m capsulearena_export jukebox --client 'D:/Games/SDGO' --playlist 'D:
 python -B -m capsulearena_export collectibles --prepared 'D:/local/prepared_figures' --license '<实际授权声明>' --output 'D:/local/figure_collection'
 ```
 
-`collectibles` 封装已经准备好的手办网格、贴图与 `capsulearena-collectibles.json`。把输出目录放到服务端和客户端的 `capsulearena/collectibles/` 并重启。服务端可只安装相同的清单与数据文件。保留原有物品和实体 ID 可让旧存档沿用这些收藏品。
+`collectibles` 封装已经准备好的手办网格、贴图与 `capsulearena-collectibles.json`。手办物品可以使用预渲染图标，摆放后由框架加载 3D 网格。把输出目录放到服务端和客户端的 `capsulearena/collectibles/` 并重启。服务端可只安装相同的清单与数据文件。更改已经写入存档的物品或实体 ID 时，需要同步迁移存档。
 
 如果已有按 Capsule Arena 协议整理的本地资料树，可以调用框架的受管编译器。工具以资料树中的 content-identity.json 选择目标，编译并校验后写出协议包。资料树中的原始 GDT、归档和程序文件会在编译前被拒绝。--license 填写适用于输入资料的授权声明。
 
