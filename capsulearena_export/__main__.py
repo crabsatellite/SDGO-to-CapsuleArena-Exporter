@@ -174,7 +174,7 @@ def main() -> None:
     pack = commands.add_parser("pack", help="compile and verify a prepared source tree")
     audio = commands.add_parser("audio", help="convert extracted PCM WAVE carriers")
     ai = commands.add_parser("ai", help="validate and package an already prepared script AI protocol document")
-    starts = commands.add_parser("map-starts", help="package prepared map starts, transport volumes and placements")
+    starts = commands.add_parser("map-starts", help="package prepared map starts, transports and placed destructible supports")
     for command in (pack, audio, ai, starts):
         command.add_argument("--framework", required=True, type=Path)
         command.add_argument("--output", required=True, type=Path)

@@ -62,6 +62,10 @@ python -B -m capsulearena_export ai --framework 'D:/projects/CapsuleArenaCombatP
 `combatcontent:map-transport-placement/1` 文档。前者保留每张地图的定向触发区、
 推进方向、速度和持续时间。后者指定这张地图对应的 Minecraft 维度、原点和单位比例。
 
+已准备的 `combatcontent:map-supports/1` 可用同一命令打包。文档列出可破坏平台的
+实例标识，以及相对地图原点的碰撞方块坐标和预期方块类型。平台绑定由场地作者提供，
+框架验证重复绑定并在实际接触时核对方块。
+
 同一命令接受 `combatcontent:map-space/1` 与
 `combatcontent:map-space-placement/1`。前者携带活动边界、死亡平面及
 原始 little-endian 地形格，后者声明运行地图的维度、原点与比例。
