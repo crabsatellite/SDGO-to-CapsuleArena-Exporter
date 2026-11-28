@@ -52,24 +52,49 @@ python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../p
 
 想查看某个命令的完整参数，在命令后加 `--help`。
 
+## 输出协议与版本
+
+普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
+
+新增一种输出时，在导出器和框架的说明中登记产物类型、格式名、协议版本、所需框架版本和安装位置。改动现有格式时也注明旧包是否可读。用同一份自制样例验证导出器写出、框架读入，再公布两边的兼容版本。
+
 ## 用 DeepSeek 或其他 AI 帮忙
 
-把下面这段复制给 AI，再填上你手里的客户端目录和想做的事。
+选择一种任务，把相应的提示词复制给 AI。填写自己的路径和目标。
+
+### 只导出资源
 
 ```text
-我想用 SDGO to Capsule Arena Exporter 为 Minecraft 1.21.1 准备资源。
-导出器仓库：https://github.com/crabsatellite/SDGO-to-CapsuleArena-Exporter
-框架仓库：https://github.com/crabsatellite/CapsuleArenaCombatPort
+请帮我用 SDGO to Capsule Arena Exporter 导出本地文件。
+导出器：https://github.com/crabsatellite/SDGO-to-CapsuleArena-Exporter
 
-我的系统：[Windows / Linux / macOS]
-本地客户端目录：[填写含 GPackData.zpk 的目录，或者填占位符]
-我想做：[导出贴图和声音 / 生成 EXE 资源索引 / 打包已准备的机体或手办内容]
-报错输出：[如有，粘贴相关几行]
+我的系统：[填写操作系统]
+SDGO 客户端目录：[填含 GPackData.zpk 的目录]
+本地输出位置：[填一个未占用的 ZIP、目录或 JSON 路径]
+导出目标：[贴图和音频 / 指定几项媒体 / EXE 资源索引]
 
-请先按 README 和命令的 --help 核对参数，再给出可以复制的命令。
-说明输出会写到哪里，应该放到 Minecraft 资源包目录，还是 Capsule Arena 的内容目录。
-如果手里只有原版客户端，请明确说明哪些命令能直接完成，哪些机体数据还需要另备。
-只使用我的本地文件。遇到版本或哈希不匹配，请帮我辨认版本和报错。
+先读 README 和对应命令的 --help，给出适合我系统的命令。
+如果你能操作本机，就执行导出并核对输出结构。遇到版本或哈希不匹配，指出问题文件和报错。
+```
+
+### 直接配置到 Minecraft
+
+```text
+请帮我把 Capsule Arena 和配套内容配置到我指定的 Minecraft 游戏实例。
+框架：https://github.com/crabsatellite/CapsuleArenaCombatPort
+导出器：https://github.com/crabsatellite/SDGO-to-CapsuleArena-Exporter
+
+Minecraft 1.21.1 实例路径（必填）：[填写实际游戏目录，例如能找到 mods、resourcepacks 或 config 的实例根目录]
+Capsule Arena JAR 或框架检出目录：[填写路径，如尚未准备请注明]
+SDGO 客户端目录：[如需导出贴图和音频，填写含 GPackData.zpk 的目录]
+已准备的 Capsule Arena 内容包或机体资料目录：[填写路径]
+目标：[使用资源包 / 导入可玩机体、唱片或手办]
+
+先校验实例是 Minecraft 1.21.1，使用兼容的 NeoForge 和 Java 21，然后核对手里的 JAR、协议包和资源。
+如果你能操作本机，只在指定实例配置。按内容类型放入 mods、resourcepacks 或框架内容目录，
+保留已有存档、配置和其他模组，并告诉我改动了哪些路径、怎样验证加载。
+如果手里只有 SDGO 客户端，说明哪些媒体可直接导出，以及还缺哪些机体定义、模型、动作或技能资料。
+如果你无法访问本机，就给出可复制的操作步骤。
 ```
 
 ## 开发验证
