@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,12 +22,21 @@ UNSUPPORTED_RAW_INPUTS = {".gdt", ".zdx", ".zpk", ".exe", ".dll"}
 
 
 def run_framework(framework: Path, task: str, *properties: str) -> None:
+    converter = framework / "tools/legacy-model-converter/build.gradle"
     runner = framework / ".minecraft-mod-testing/minecraft_mod_testing.py"
-    if not runner.is_file() or not (framework / "tools/legacy-model-converter/build.gradle").is_file():
-        raise ValueError("Select the Capsule Arena checkout with its managed pack converter")
+    wrapper = framework / "gradle/wrapper/gradle-wrapper.jar"
+    if not converter.is_file() or not (runner.is_file() or wrapper.is_file()):
+        raise ValueError("Select the Capsule Arena checkout with its Gradle pack converter")
+
+    if runner.is_file():
+        command = [sys.executable, str(runner), "--project", str(framework), "gradle", "--"]
+    else:
+        java_name = "java.exe" if os.name == "nt" else "java"
+        java_home = os.environ.get("JAVA_HOME")
+        java = str(Path(java_home) / "bin" / java_name) if java_home else java_name
+        command = [java, "-classpath", str(wrapper), "org.gradle.wrapper.GradleWrapperMain"]
     subprocess.run([
-        sys.executable, str(runner), "--project", str(framework), "gradle", "--",
-        CONVERTER + task, *properties, "--console=plain",
+        *command, CONVERTER + task, *properties, "--console=plain",
     ], cwd=framework, check=True)
 
 
