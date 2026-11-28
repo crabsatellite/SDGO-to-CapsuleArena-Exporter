@@ -12,9 +12,11 @@
 
 仓库提供工具代码、兼容索引和自制测试。客户端、游戏素材和导出成品由使用者在本机管理。可公开下载的客户端里仍有受版权保护的内容。使用、转换或分享导出素材时，请遵循素材原有授权。适用命令的 `--license` 参数记录输入资料的许可。
 
-项目代码采用 [Apache-2.0](LICENSE)。作者和来源见 [NOTICE](NOTICE)。
+项目代码采用 [Apache-2.0](LICENSE)。来源见 [NOTICE](NOTICE)。
 
 ## 快速开始
+
+只有 SDGO 客户端时，可以走媒体导出流程。要在 Minecraft 驾驶机体，需另外准备一套完整的 Capsule Arena 内容。
 
 在导出器目录运行以下命令。需要 Python 3.11+。音频转换需要 PATH 中有带 libvorbis 的 FFmpeg。制作唱片还需要 FFprobe。
 
@@ -23,7 +25,7 @@ python -m pip install -r requirements.txt
 python -B -m capsulearena_export client --client ../sdgo-client --output ../sdgo-media.zip
 ```
 
-将 `../sdgo-client` 换成含 `GPackData.zpk` 的客户端目录。把生成的 ZIP 放进 Minecraft 1.21.1 的 `resourcepacks`，然后在资源包菜单启用。Capsule Arena 的外部内容加载器也可使用目录输出。选择单个条目时用 `--select`，可以重复传入。
+将 `../sdgo-client` 换成含 `GPackData.zpk` 的客户端目录。把生成的 ZIP 放进 Minecraft 1.21.1 的 `resourcepacks`，然后在资源包菜单启用。省略 `--select` 时会导出兼容索引中全部受支持的媒体。用 `--select` 可以选择单项，可重复传入。Capsule Arena 的外部内容加载器也支持目录版媒体包。
 
 ```powershell
 python -B -m capsulearena_export client --client ../sdgo-client --select texture:1870 --select audio:0006 --output ../media-sample.zip
@@ -50,13 +52,19 @@ python -B -m capsulearena_export pack --framework ../CapsuleArenaCombatPort --so
 python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../playlist.json --namespace demo --output ../jukebox-pack --license '<素材的实际许可>'
 ```
 
+`pack` 默认打包整份资料树中受支持的内容。查看输出根的 `export-report.json`、`clips-export-report.json` 和 `models-export-report.json` 核对覆盖范围。装包时以 `play-pack` 为**内容根**，其下直接放含 `pack.json` 或 `pack.mcmeta` 的子目录。
+
+1. 在 Minecraft 1.21.1 的 NeoForge 21.1.219 实例中使用 Java 21，安装对应框架 JAR 到 `mods/`。
+2. 在实例内创建 UTF-8 的 `capsulearena/content-roots.txt`，写入 `play-pack` 的绝对路径。也可以使用默认目录，把 `play-pack` 的**内容**复制到实例的 `capsulearena/packs/`，保留根目录的 `content-identity.json`，让各个包的目录直接位于 `packs/` 下。
+3. 重启实例，检查安装的机体是否出现在 Capsule Arena 创造模式物品栏。补充包还需要对应的基础集合和共享表。联机时，服务端和客户端需要同一套协议包。媒体 ZIP 若另外使用，仍放到 `resourcepacks/` 并在资源包菜单启用。
+
 唱片播放清单每条填写 `id`、`audio` 和 `title`，可选 `comparator`。手办包可包含预渲染图标。将包放进客户端和服务端的 `capsulearena/collectibles/` 后重启。已写进存档的物品或实体 ID 变更时，需要同步迁移存档。
 
 想查看某个命令的完整参数，在命令后加 `--help`。
 
 ## 输出协议与版本
 
-首发配对版本的要求、安装步骤和验证范围见 [v0.1.0 版本说明](docs/releases/v0.1.0.md)。
+首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)。
 
 普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
 
