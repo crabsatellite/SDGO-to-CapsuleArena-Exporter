@@ -1,6 +1,6 @@
 # SDGO to Capsule Arena Exporter
 
-把用户有权处理的本地《SD 敢达 Online》媒体转换为 Capsule Arena Combat Port 使用的 Minecraft 资源包。当前兼容 B 站 UP 主屮仔丿发布的社区整合版 SDGO Ultimate Repack v1.2。感谢整合与发布。[屮仔丿的 B 站主页](https://space.bilibili.com/1856817) · [兼容版本介绍](https://www.bilibili.com/video/BV1Qa4y1z7eW/)。
+本工具把本地《SD 敢达 Online》客户端里的贴图和音频转换成 Capsule Arena Combat Port 使用的 Minecraft 资源包。本文以 B 站 UP 主屮仔丿发布的社区整合版 SDGO Ultimate Repack v1.2 为例，内置兼容索引已对此版本验证。[屮仔丿的 B 站主页](https://space.bilibili.com/1856817) · [版本介绍](https://www.bilibili.com/video/BV1Qa4y1z7eW/)。
 
 ## 从客户端直接生成资源包
 
@@ -25,7 +25,7 @@ python -B -m capsulearena_export client --client 'D:/Games/SDGO' --output 'D:/lo
 
 ## 素材权利
 
-仓库提供工具代码、兼容元数据和自制测试。客户端、原作素材及导出成品均由使用者在本机管理。转换格式不会改变原有权利。使用者需确认自己有权读取、转换及使用输入，并在分享或发布输出前取得适用许可。命令的 `--license` 参数记录使用者对输入许可的声明。兼容版本署名用于说明来源。
+仓库提供工具代码、兼容索引和自制测试。客户端和导出文件由你在本机管理。使用或分享导出素材时，请遵循素材原有的授权。适用命令的 `--license` 参数用于记录输入资料的许可。
 
 ## 引擎资源表
 
