@@ -12,6 +12,8 @@
 
 仓库提供工具代码、兼容索引和自制测试。客户端、游戏素材和导出成品由使用者在本机管理。可公开下载的客户端里仍有受版权保护的内容。使用、转换或分享导出素材时，请遵循素材原有授权。适用命令的 `--license` 参数记录输入资料的许可。
 
+项目代码采用 [Apache-2.0](LICENSE)。作者和来源见 [NOTICE](NOTICE)。
+
 ## 快速开始
 
 在导出器目录运行以下命令。需要 Python 3.11+。音频转换需要 PATH 中有带 libvorbis 的 FFmpeg。制作唱片还需要 FFprobe。
@@ -53,6 +55,8 @@ python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../p
 想查看某个命令的完整参数，在命令后加 `--help`。
 
 ## 输出协议与版本
+
+首发配对版本的要求、安装步骤和验证范围见 [v0.1.0 版本说明](docs/releases/v0.1.0.md)。
 
 普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
 
