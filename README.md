@@ -64,6 +64,8 @@ python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../p
 
 ## 输出协议与版本
 
+Capsule Arena v0.1.24 接收自定义移动表中可选的近战追踪距离倍率。资料树打包时可保留这个字段，旧包仍使用基础距离。贴图、音频的客户端导出格式保持兼容。详见[框架内容规范](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/v0.1.24/framework/content-protocol/SPEC.md#melee-tracking-distance-option)。
+
 Capsule Arena v0.1.22 支持在资源包中提供狙击镜外框。贴图仍可从客户端媒体入口导出。外框模型、动作和绑定清单由内容包作者提供，格式见[框架的外框资源规范](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/v0.1.22/framework/content-protocol/SPEC.md#scoped-camera-overlay)。旧版媒体包可继续使用。
 
 首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)。
