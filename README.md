@@ -1,6 +1,6 @@
 # SDGO to Capsule Arena Exporter
 
-把用户有权处理的本地原版 SD 资源转换为 Capsule Arena Combat Port 使用的 Minecraft 资源包。当前直接读取 SDGO Ultimate Repack v1.2。
+把用户有权处理的本地《SD 敢达 Online》媒体转换为 Capsule Arena Combat Port 使用的 Minecraft 资源包。当前兼容 B 站 UP 主屮仔丿发布的社区整合版 SDGO Ultimate Repack v1.2。感谢整合与发布。[屮仔丿的 B 站主页](https://space.bilibili.com/1856817) · [兼容版本介绍](https://www.bilibili.com/video/BV1Qa4y1z7eW/)。
 
 ## 从客户端直接生成资源包
 
@@ -15,18 +15,21 @@ python -B -m capsulearena_export client --client 'D:/Games/SDGO' --output 'D:/lo
 
 支持导出贴图和音效。指定 --select texture:1870 或 --select audio:0006 可只生成所选资源；可重复指定。导出报告记录本次使用的兼容索引和输出数量。
 
-## 输入边界
+## 本地读取原理与使用范围
 
-- 工具通过仓库自有的兼容索引定位媒体条目，核验每个条目的存储字节哈希后，对媒体封装做普通解压。兼容索引保存的是名称、位置、尺寸和哈希。
-- 读取范围限于已核验的未加密贴图及 WAVE／MP3 音频。贴图输出为 PNG，音频输出为 Ogg Vorbis。加密 GDT、归档名称索引、脚本和服务端程序在此入口范围外。客户端程序只由下面的引擎资源入口按兼容索引读取资源名，不运行、不复制其代码。
-- 直接导出的资源包提供贴图与声音。机体定义、技能数值、模型和动作属于框架内容协议。本地有权转换的资料可另用下面的资料树入口编译。
-- 仓库交付工具、兼容元数据和自制测试。所有游戏资源由用户的本地客户端提供，输出写入用户指定的本机目录。转换后的资源仍按其原有授权使用。
+- `client` 和 `jukebox` 只读取本机客户端归档里列入兼容索引的未加密媒体。索引记录条目的位置、尺寸、格式和哈希。工具先核验存储字节，再做普通解压或格式转换，生成 PNG、Ogg Vorbis 等本地文件。索引、格式或哈希不匹配时拒绝该输入。
+- 工具的客户端直读入口不解密 GDT 或归档名称索引，也不绕过加密、登录、反作弊或其他访问控制。读取在本地文件上进行，不连接游戏服务器，不执行或修改客户端。
+- 媒体资源包提供贴图和音频。机体定义、技能数值、模型和动作由 Capsule Arena 内容协议管理。用户可把自己有权转换的资料另行编成协议包。
 
 随附的 v1.2 兼容索引覆盖 9,413 张贴图和 931 段音效。全量验证检查了成品 ZIP、资源目录和声音映射。
 
+## 素材权利
+
+仓库提供工具代码、兼容元数据和自制测试。客户端、原作素材及导出成品均由使用者在本机管理。转换格式不会改变原有权利。使用者需确认自己有权读取、转换及使用输入，并在分享或发布输出前取得适用许可。命令的 `--license` 参数记录使用者对输入许可的声明。兼容版本署名用于说明来源。
+
 ## 引擎资源表
 
-客户端程序自己指定了一批资源：引擎事件的音效和特效、导弹的后备模型、界面图集和界面面板。`engine` 读取这些资源名，写出 Capsule Arena 发行版生成引擎资源表所用的 JSON。
+`engine` 以只读方式检查本机客户端 EXE，读取引擎事件、后备模型和界面的资源名，并生成兼容索引 JSON。资源名和引用位置来自 EXE。媒体数据由前述本地归档入口读取。
 
 ```powershell
 python -B -m capsulearena_export engine --client 'D:/Games/SDGO' --output 'D:/local/engine-resources.json'
@@ -35,7 +38,7 @@ python -B -m capsulearena_export engine --client 'D:/Games/SDGO' --output 'D:/lo
 - 兼容索引 `profiles/ultimate-repack-1.2-engine.json` 先核对客户端程序的长度和 SHA-256，再为每个角色记录资源名字符串的虚拟地址和读取它的指令地址。
 - 导出器从用户自己的客户端程序读出每个资源名，并确认每条登记的指令都引用该字符串。资源名必须符合所在组的文件夹和扩展名，否则导出失败。客户端以 UTF-16 存放这些资源名，导出器也接受单字节名。
 - 每个界面图集的像素尺寸取自客户端归档中经过哈希核验的贴图。
-- 输出包含 `sounds`、`effects`、`models`、`textures`、`panels`、`textureSizes`，以及每个角色的来源地址 `sources`、客户端程序和两个兼容索引的哈希。程序本身只读不运行。
+- 输出包含 `sounds`、`effects`、`models`、`textures`、`panels`、`textureSizes`，以及每个角色的来源地址 `sources`、客户端程序和两个兼容索引的哈希。输出不含 EXE、机器指令字节或原作媒体。
 
 角色名或输出格式变化时，按下文协议同步的要求，在同一批次更新框架和私有发行版。
 
