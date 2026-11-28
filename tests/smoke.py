@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import wave
 
 from capsulearena_export.client_resources import build_resource_pack
+from capsulearena_export.engine_resources import read_engine_resources
 
 
 def files_under(root: Path) -> dict:
@@ -68,6 +69,75 @@ def verify_archive_scope(root: Path) -> None:
     assert not (broken / "pack.mcmeta").exists()
 
 
+def synthetic_program(names: dict[int, bytes], code: dict[int, bytes]) -> bytes:
+    """A minimal 32-bit PE image: one section at RVA 0x1000 holding names and code bytes."""
+    section = bytearray(0x200)
+    for offset, value in {**names, **code}.items():
+        section[offset:offset + len(value)] = value
+    header = bytearray(0x200)
+    header[:2] = b"MZ"
+    struct.pack_into("<I", header, 0x3C, 0x40)
+    header[0x40:0x44] = b"PE\0\0"
+    struct.pack_into("<HHIIIHH", header, 0x44, 0x14C, 1, 0, 0, 0, 224, 0x102)
+    struct.pack_into("<H", header, 0x58, 0x10B)
+    struct.pack_into("<I", header, 0x58 + 28, 0x400000)
+    struct.pack_into("<8sIIII", header, 0x58 + 224, b".rdata", 0x200, 0x1000, 0x200, 0x200)
+    return bytes(header + section)
+
+
+def verify_engine_scope(root: Path) -> None:
+    from PIL import Image
+
+    client = root / "synthetic engine client"
+    client.mkdir()
+    image = io.BytesIO()
+    Image.new("RGBA", (4, 2), (1, 2, 3, 255)).save(image, "PNG")
+    png = image.getvalue()
+    (client / "GPackData.zpk").write_bytes(struct.pack("<II", 0, 0) + png.ljust(512, bytes(1)))
+    media = root / "engine-media-profile.json"
+    media.write_text(json.dumps({
+        "version": 1, "source": "self-authored test", "archive_bytes": 520, "chunk_bytes": 512,
+        "media": {"texture:0001": [0, 1, len(png), hashlib.sha256(png).hexdigest(), "png"]},
+    }), encoding="utf-8")
+    program = synthetic_program(
+        {0x00: b"txrs\\0001.txr\0", 0x20: "Sdrs/0002.zsd".encode("utf-16-le") + bytes(2), 0x40: b"not a name\0"},
+        {0x100: b"\x68" + struct.pack("<I", 0x401000), 0x108: b"\xc7\x44\x24\x08" + struct.pack("<I", 0x401020)})
+    (client / "Program.exe").write_bytes(program)
+
+    def profile(resources: dict, digest: str = hashlib.sha256(program).hexdigest()) -> Path:
+        path = root / f"engine-profile-{len(list(root.glob('engine-profile-*')))}.json"
+        path.write_text(json.dumps({
+            "version": 1, "source": "self-authored test",
+            "program": {"file": "Program.exe", "bytes": len(program), "sha256": digest},
+            "resources": resources,
+        }), encoding="utf-8")
+        return path
+
+    accepted = {
+        "textures": {"interfaceAtlas": {"string": "0x00401000", "readers": ["0x00401100"]}},
+        "sounds": {"eventVoice": {"string": "0x00401020", "readers": ["0x00401108"]}},
+    }
+    table = read_engine_resources(client, profile(accepted), media)
+    assert table["textures"] == {"interfaceAtlas": "txrs\\0001.txr"}
+    assert table["sounds"] == {"eventVoice": "Sdrs/0002.zsd"}
+    assert table["textureSizes"] == {"txrs\\0001.txr": [4, 2]}
+    assert table["sources"]["sounds"]["eventVoice"]["readers"] == ["0x00401108"]
+
+    refusals = (
+        ({"sounds": {"eventVoice": {"string": "0x00401020", "readers": ["0x00401100"]}}}, None, "does not refer"),
+        ({"effects": {"eventEffect": {"string": "0x00401040", "readers": []}}}, None, "holds no fxrs"),
+        ({"textures": {"interfaceAtlas": {"string": "0x00402000", "readers": []}}}, None, "outside"),
+        (accepted, "0" * 64, "matches the engine resource profile"),
+    )
+    for resources, digest, reason in refusals:
+        try:
+            read_engine_resources(client, profile(resources, digest) if digest else profile(resources), media)
+        except ValueError as error:
+            assert reason in str(error), error
+        else:
+            raise AssertionError(f"engine profile accepted: {reason}")
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--framework", required=True, type=Path)
@@ -76,6 +146,7 @@ def main() -> None:
     with TemporaryDirectory(prefix="sdcraft exporter smoke ") as temporary:
         root = Path(temporary)
         verify_archive_scope(root)
+        verify_engine_scope(root)
         source = root / "prepared assets"
         engine = source / "assets/demo/demo"
         for directory in ("units", "animations", "runtime"):
@@ -133,7 +204,7 @@ def main() -> None:
             "--sample", str(unsupported), "--output", str(rejected_audio),
         ], capture_output=True)
         assert refusal.returncode != 0 and not rejected_audio.exists()
-        print("PASS direct media allowlist, hash refusal, prepared pack validation, and PCM resource export")
+        print("PASS direct media allowlist, hash refusal, engine resource names, prepared pack validation, and PCM resource export")
 
 
 if __name__ == "__main__":

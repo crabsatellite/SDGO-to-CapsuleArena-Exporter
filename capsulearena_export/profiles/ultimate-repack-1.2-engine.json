@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "source": "Ultimate Repack v1.2",
+  "program": {
+    "file": "GOnline.exe",
+    "bytes": 13201408,
+    "sha256": "e2dba73c10302b50cb0e6f2e58dd0a14effa8d224989ae570a7f8e05af79ff92"
+  },
+  "resources": {
+    "sounds": {
+      "acquired": {
+        "string": "0x00E730FC",
+        "readers": [
+          "0x00ABFF6A"
+        ]
+      },
+      "funnelAcquired": {
+        "string": "0x00E6BA80",
+        "readers": [
+          "0x006415EA",
+          "0x008714D5"
+        ]
+      },
+      "attackRefusalEmpty": {
+        "string": "0x00E73118",
+        "readers": [
+          "0x006BBDEE"
+        ]
+      },
+      "attackRefusalCooling": {
+        "string": "0x00E730FC",
+        "readers": [
+          "0x006BBE42"
+        ]
+      },
+      "unitDestroyed": {
+        "string": "0x00E6F880",
+        "readers": [
+          "0x0067F8B8"
+        ]
+      },
+      "unitDestroyedAlternate": {
+        "string": "0x00E6F864",
+        "readers": [
+          "0x0067F956"
+        ]
+      },
+      "deepWater": {
+        "string": "0x00E71264",
+        "readers": [
+          "0x0068BA50",
+          "0x0068BF45"
+        ]
+      },
+      "pullStart": {
+        "string": "0x00E75F14",
+        "readers": [
+          "0x006DD1B5"
+        ]
+      }
+    },
+    "effects": {
+      "dive": {
+        "string": "0x00E6F624",
+        "readers": [
+          "0x0067C615"
+        ]
+      },
+      "boostForward": {
+        "string": "0x00E75FD0",
+        "readers": [
+          "0x006DDDE6"
+        ]
+      },
+      "specialBoostForward": {
+        "string": "0x00E75FB4",
+        "readers": [
+          "0x006DDF0E"
+        ]
+      },
+      "specialBoostRight": {
+        "string": "0x00E75F7C",
+        "readers": [
+          "0x006DE16E"
+        ]
+      },
+      "specialBoostLeft": {
+        "string": "0x00E75F98",
+        "readers": [
+          "0x006DE03E"
+        ]
+      },
+      "customCritical": {
+        "string": "0x00E704A8",
+        "readers": [
+          "0x00694367",
+          "0x00688DF7"
+        ]
+      },
+      "unitDestruction": {
+        "string": "0x00E6BAB8",
+        "readers": [
+          "0x006643B1"
+        ]
+      },
+      "mapDefeat": {
+        "string": "0x00E70890",
+        "readers": [
+          "0x00686AF0"
+        ]
+      },
+      "skillActivation": {
+        "string": "0x00E2FA3C",
+        "readers": [
+          "0x0066E823"
+        ]
+      },
+      "skillActivationAlternate": {
+        "string": "0x00E6E704",
+        "readers": [
+          "0x0066E750"
+        ]
+      },
+      "missileFallback": {
+        "string": "0x00E6C8F8",
+        "readers": [
+          "0x00650268"
+        ]
+      },
+      "shallowWaterSplash": {
+        "string": "0x00E7129C",
+        "readers": [
+          "0x0068B82B",
+          "0x0068BCD5"
+        ]
+      },
+      "deepWaterSplash": {
+        "string": "0x00E71280",
+        "readers": [
+          "0x0068B933",
+          "0x0068BDE0"
+        ]
+      },
+      "stoppedTerrain": {
+        "string": "0x00E6F848",
+        "readers": [
+          "0x0067FEEF"
+        ]
+      },
+      "pullStart": {
+        "string": "0x00E75F30",
+        "readers": [
+          "0x006DD127"
+        ]
+      }
+    },
+    "models": {
+      "standardFallbackMissile": {
+        "string": "0x00E6C914",
+        "readers": [
+          "0x006501EC"
+        ]
+      },
+      "splitHomingFallbackMissile": {
+        "string": "0x00E6C930",
+        "readers": [
+          "0x00650147",
+          "0x0065018E"
+        ]
+      }
+    },
+    "textures": {
+      "gridHudAtlas": {
+        "string": "0x00E6E658",
+        "readers": [
+          "0x0066D7F1",
+          "0x0066DADD"
+        ]
+      },
+      "playerInfoAtlas": {
+        "string": "0x00E4825C",
+        "readers": [
+          "0x0052FE35"
+        ]
+      },
+      "radarAtlas": {
+        "string": "0x00E31378",
+        "readers": [
+          "0x00539B5A"
+        ]
+      },
+      "miniMapAtlas": {
+        "string": "0x00E31378",
+        "readers": [
+          "0x00518EF0",
+          "0x00518F7E"
+        ]
+      },
+      "miniMapOverlay": {
+        "string": "0x00E4656C",
+        "readers": [
+          "0x00519079"
+        ]
+      },
+      "expandedMiniMapAtlas": {
+        "string": "0x00E465DC",
+        "readers": [
+          "0x00518F0B",
+          "0x00518F8A"
+        ]
+      },
+      "sundryInfoAtlas": {
+        "string": "0x00E465C0",
+        "readers": [
+          "0x00625C70"
+        ]
+      },
+      "weaponSlotAtlas": {
+        "string": "0x00EC2368",
+        "readers": [
+          "0x00AB9E21"
+        ]
+      },
+      "cursorAtlas": {
+        "string": "0x00EC13F8",
+        "readers": [
+          "0x00A9AA66",
+          "0x00A9AB49"
+        ]
+      },
+      "scopeCursorAtlas": {
+        "string": "0x00EC1430",
+        "readers": [
+          "0x00A9AC86"
+        ]
+      },
+      "cursorLabelAtlas": {
+        "string": "0x00EC1414",
+        "readers": [
+          "0x00A9ABAD"
+        ]
+      },
+      "targetReticleAtlas": {
+        "string": "0x00EC13F8",
+        "readers": [
+          "0x00ABF730",
+          "0x00ABF7BD",
+          "0x00ABF83B",
+          "0x00ABF8C8"
+        ]
+      },
+      "unitHealthAtlas": {
+        "string": "0x00E6B378",
+        "readers": [
+          "0x0067D3E6",
+          "0x0067D4BB"
+        ]
+      }
+    },
+    "panels": {
+      "respawnPanel": {
+        "string": "0x00E44474",
+        "readers": [
+          "0x004FB608"
+        ]
+      },
+      "unitCatalogPanel": {
+        "string": "0x00E5E580",
+        "readers": [
+          "0x005D018B"
+        ]
+      },
+      "roomSetupPanel": {
+        "string": "0x00E96648",
+        "readers": [
+          "0x007DF562",
+          "0x00954462"
+        ]
+      },
+      "roomLobbyPanel": {
+        "string": "0x00E9646C",
+        "readers": [
+          "0x007D8AD2",
+          "0x0094AE42"
+        ]
+      }
+    }
+  }
+}

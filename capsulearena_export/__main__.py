@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from .client_resources import build_resource_pack, zip_resource_pack
 from .collectibles import package_prepared, write_jukebox_pack
+from .engine_resources import read_engine_resources
 
 REPO = Path(__file__).resolve().parents[1]
 CONVERTER = ":legacy-model-converter:"
@@ -137,6 +138,18 @@ def export_client(client: Path, output: Path, identity: Path | None, selection: 
     return report
 
 
+def export_engine(client: Path, output: Path) -> dict:
+    """Write the engine resource table read from the client's own program and archive."""
+    client = client.resolve(strict=True)
+    output = new_output(output, client)
+    table = read_engine_resources(client)
+    with TemporaryDirectory(prefix=".capsulearena-engine-", dir=output.parent) as temporary:
+        staging = Path(temporary) / "engine-resources.json"
+        staging.write_text(json.dumps(table, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        publish(staging, output)
+    return table
+
+
 def export_ai(framework: Path, program: Path, output: Path, pack_id: str, license_label: str,
               navigation_mesh: Path | None = None) -> None:
     """Import prepared protocol data only; raw client/script recovery is out of scope."""
@@ -193,6 +206,9 @@ def main() -> None:
     client.add_argument("--output", required=True, type=Path, help="new .zip or resource pack directory")
     client.add_argument("--identity", type=Path, help="optional alternate Capsule Arena content identity")
     client.add_argument("--select", action="append", default=[], help="restrict to one texture:<name> or audio:<name>")
+    engine = commands.add_parser("engine", help="read the resources the client program names for its engine and interface")
+    engine.add_argument("--client", required=True, type=Path, help="client directory containing its program and GPackData.zpk")
+    engine.add_argument("--output", required=True, type=Path, help="new engine resource table (.json)")
     jukebox = commands.add_parser("jukebox", help="export a playable jukebox pack from verified local client audio")
     jukebox.add_argument("--client", type=Path, required=True)
     jukebox.add_argument("--playlist", type=Path, required=True)
@@ -212,6 +228,10 @@ def main() -> None:
             export_ai(args.framework,args.program,args.output,args.id,args.license,args.navigation_mesh)
         elif args.command == "map-starts":
             export_map_starts(args.framework, args.documents, args.output, args.id, args.license)
+        elif args.command == "engine":
+            table = export_engine(args.client, args.output)
+            print(json.dumps({group: len(table[group]) for group in ("sounds", "effects", "models", "textures", "panels")},
+                             sort_keys=True))
         elif args.command in ("jukebox", "collectibles"):
             source = (args.client if args.command == "jukebox" else args.prepared).resolve(strict=True)
             output = new_output(args.output, source)
