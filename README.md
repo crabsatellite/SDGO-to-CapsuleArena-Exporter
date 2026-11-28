@@ -64,6 +64,8 @@ python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../p
 
 ## 输出协议与版本
 
+Capsule Arena v0.1.22 支持在资源包中提供狙击镜外框。贴图仍可从客户端媒体入口导出。外框模型、动作和绑定清单由内容包作者提供，格式见[框架的外框资源规范](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/v0.1.22/framework/content-protocol/SPEC.md#scoped-camera-overlay)。旧版媒体包可继续使用。
+
 首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)。
 
 普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
