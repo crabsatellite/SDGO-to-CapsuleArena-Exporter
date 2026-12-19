@@ -11,6 +11,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from .portraits import write_portraits
 from .client_resources import build_resource_pack, zip_resource_pack
 from .collectibles import package_prepared, write_jukebox_pack
 from .engine_resources import read_engine_resources
@@ -83,6 +84,7 @@ def export_pack(framework: Path, source: Path, output: Path, license_label: str)
             framework, "exportPlayPacks", f"-PunitPackContentRoot={source}",
             f"-PunitPackOutput={staging}", f"-PunitPackLicense={license_label}",
         )
+        write_portraits([staging], staging / "zz_catalog_portraits", optional=True)
         run_framework(
             framework, "verifyPlayPacks", f"-PserverPacks={staging}",
             f"-PcontentIdentity={identity}",
@@ -195,6 +197,9 @@ def export_map_starts(framework: Path, documents: Path, output: Path, pack_id: s
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
+    icons = commands.add_parser("portraits", help="reference existing 2D catalog frames for all mech items")
+    icons.add_argument("--packs", required=True, action="append", type=Path, help="play pack root in load order")
+    icons.add_argument("--output", required=True, type=Path, help="new resource pack directory")
     pack = commands.add_parser("pack", help="compile and verify a prepared source tree")
     audio = commands.add_parser("audio", help="convert extracted PCM WAVE carriers")
     ai = commands.add_parser("ai", help="validate and package an already prepared script AI protocol document")
@@ -232,6 +237,14 @@ def main() -> None:
     try:
         if args.command == "pack":
             export_pack(args.framework, args.source, args.output, args.license)
+        elif args.command == "portraits":
+            roots = [path.resolve(strict=True) for path in args.packs]
+            output = new_output(args.output, *roots)
+            with TemporaryDirectory(prefix=".capsulearena-icons-", dir=output.parent) as directory:
+                staging = Path(directory) / "pack"
+                report = write_portraits(roots, staging)
+                publish(staging, output)
+                print(json.dumps(report, sort_keys=True))
         elif args.command == "audio":
             export_audio(args.framework, args.identity, args.sample, args.output, args.license)
         elif args.command == "ai":

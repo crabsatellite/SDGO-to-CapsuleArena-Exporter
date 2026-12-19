@@ -1,6 +1,6 @@
 # SDGO to Capsule Arena Exporter
 
-把本地《SD 敢达 Online》客户端里的贴图和音频转换成 Minecraft 资源包，也可以为 [Capsule Arena Combat Port](https://github.com/crabsatellite/CapsuleArenaCombatPort) 打包已经整理好的外部内容。
+把本地《SD 敢达 Online》客户端里的贴图和音频转换成 Minecraft 资源包，也可以为 [Capsule Arena Combat Port](https://github.com/CrabMods/CapsuleArenaCombatPort) 打包已经整理好的外部内容。
 
 《SD 敢达 Online》运营期间，玩家可以公开下载游戏客户端。本文以 B 站 UP 主屮仔丿发布的社区整合版 **SDGO Ultimate Repack v1.2** 为例。内置索引已经对此版本验证。其他版本能否直接使用，以工具的文件校验结果为准。[屮仔丿的 B 站主页](https://space.bilibili.com/1856817) · [版本介绍](https://www.bilibili.com/video/BV1Qa4y1z7eW/)
 
@@ -34,13 +34,30 @@ python -B -m capsulearena_export engine --client ../sdgo-client --output ../engi
 
 媒体包提供贴图和声音。要在框架里装入可玩的机体，还需要配套的机体定义、模型、动作和技能数据。
 
+## 机体物品的 2D 头像
+
+`pack` 在校验前读取世界机库目录，用每台机体的正常显示帧生成扁平物品模型。头像引用现有资源包的图集区域，保留原色。原贴图仍由输入包提供。没有世界机库目录的内容包不需要这一步。
+
+如果另有扩展包，按实际加载顺序传入各层目录，最后加载输出的资源包。替换旧版机体头像包时，移除会覆盖这些模型的旧图标层。输出目录必须是新目录。
+
+```powershell
+python -B -m capsulearena_export portraits --packs ../play-pack --packs ../extra-pack --output ../catalog-portraits
+```
+
+工具列出物品数量、引用的图集数量和使用机库默认图的机体编号。重复编号、缺图、无效坐标、尺寸或声明的贴图校验值不一致都会中止导出。再次导出只需原有内容包。
+
+### Inventory portraits
+
+The `pack` command adds flat, untinted inventory models before verification whenever the prepared world catalog has entries. For expansions, repeat `--packs` in load order and load the result last. Keep the source texture packs available. The output references their frame rectangles and contains no copied images. The report identifies shared default portraits. The exporter rejects duplicate IDs, missing textures, invalid spans, and mismatched dimensions or declared checksums.
+
 ## 打包准备好的内容
 
-以下命令里的路径和许可标识都是示例。按自己的目录和素材许可替换。需要 `--framework` 时，使用 [Capsule Arena Combat Port](https://github.com/crabsatellite/CapsuleArenaCombatPort) 的检出目录。打包命令需要 Java 21。可以用 `java -version` 检查版本。
+以下命令里的路径和许可标识都是示例。按自己的目录和素材许可替换。需要 `--framework` 时，使用 [Capsule Arena Combat Port](https://github.com/CrabMods/CapsuleArenaCombatPort) 的检出目录。打包命令需要 Java 21。可以用 `java -version` 检查版本。
 
 | 命令 | 输入和结果 |
 | --- | --- |
 | `pack` | 校验含 `content-identity.json` 的资料树，生成框架协议包。 |
+| `portraits` | 按加载顺序读取已生成的各层协议包，为机体物品统一生成机库 2D 头像引用。 |
 | `audio` | 将本地 PCM 音频转成框架音频包。 |
 | `ai` | 校验和打包已准备的 `combatcontent:script-ai/1` 文档，可附导航网格。 |
 | `map-starts` | 打包已准备的地图落点、运输区、可破坏支撑、边界和危险区域协议。 |
@@ -64,13 +81,13 @@ python -B -m capsulearena_export jukebox --client ../sdgo-client --playlist ../p
 
 ## 输出协议与版本
 
-Capsule Arena v0.1.24 接收自定义移动表中可选的近战追踪距离倍率。资料树打包时可保留这个字段，旧包仍使用基础距离。贴图、音频的客户端导出格式保持兼容。详见[框架内容规范](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/v0.1.24/framework/content-protocol/SPEC.md#melee-tracking-distance-option)。
+Capsule Arena v0.1.24 接收自定义移动表中可选的近战追踪距离倍率。资料树打包时可保留这个字段，旧包仍使用基础距离。贴图、音频的客户端导出格式保持兼容。详见[框架内容规范](https://github.com/CrabMods/CapsuleArenaCombatPort/blob/v0.1.24/framework/content-protocol/SPEC.md#melee-tracking-distance-option)。
 
-Capsule Arena v0.1.22 支持在资源包中提供狙击镜外框。贴图仍可从客户端媒体入口导出。外框模型、动作和绑定清单由内容包作者提供，格式见[框架的外框资源规范](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/v0.1.22/framework/content-protocol/SPEC.md#scoped-camera-overlay)。旧版媒体包可继续使用。
+Capsule Arena v0.1.22 支持在资源包中提供狙击镜外框。贴图仍可从客户端媒体入口导出。外框模型、动作和绑定清单由内容包作者提供，格式见[框架的外框资源规范](https://github.com/CrabMods/CapsuleArenaCombatPort/blob/v0.1.22/framework/content-protocol/SPEC.md#scoped-camera-overlay)。旧版媒体包可继续使用。
 
 首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)。
 
-普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/crabsatellite/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
+普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/CrabMods/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
 
 新增一种输出时，在导出器和框架的说明中登记产物类型、格式名、协议版本、所需框架版本和安装位置。改动现有格式时也注明旧包是否可读。用同一份自制样例验证导出器写出、框架读入，再公布两边的兼容版本。
 
@@ -97,7 +114,7 @@ SDGO 客户端目录：[填含 GPackData.zpk 的目录]
 
 ```text
 请帮我把 Capsule Arena 和配套内容配置到我指定的 Minecraft 游戏实例。
-框架：https://github.com/crabsatellite/CapsuleArenaCombatPort
+框架：https://github.com/CrabMods/CapsuleArenaCombatPort
 导出器：https://github.com/crabsatellite/SDGO-to-CapsuleArena-Exporter
 
 Minecraft 1.21.1 实例路径（必填）：[填写实际游戏目录，例如能找到 mods、resourcepacks 或 config 的实例根目录]
