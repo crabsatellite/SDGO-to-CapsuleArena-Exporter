@@ -62,6 +62,7 @@ The `pack` command adds flat, untinted inventory models before verification when
 | `ai` | 校验和打包已准备的 `combatcontent:script-ai/1` 文档，可附导航网格。 |
 | `map-starts` | 打包已准备的地图落点、运输区、可破坏支撑、边界和危险区域协议。 |
 | `jukebox` | 按播放清单从本地客户端选取音频，并生成 Minecraft 唱片包。 |
+| `match-music` | 按[曲目对照表](docs/match-music.md)转换本地客户端里的 MP3，生成房间、战斗和结算音乐包。需要 Capsule Arena 房间模组 0.1.2 或更高版本。 |
 | `collectibles` | 打包已准备的手办网格、贴图和 `capsulearena-collectibles.json`。 |
 
 ```powershell
@@ -85,7 +86,7 @@ Capsule Arena v0.1.24 接收自定义移动表中可选的近战追踪距离倍�
 
 Capsule Arena v0.1.22 支持在资源包中提供狙击镜外框。贴图仍可从客户端媒体入口导出。外框模型、动作和绑定清单由内容包作者提供，格式见[框架的外框资源规范](https://github.com/CrabMods/CapsuleArenaCombatPort/blob/v0.1.22/framework/content-protocol/SPEC.md#scoped-camera-overlay)。旧版媒体包可继续使用。
 
-首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)。
+首发配对版本的要求、安装步骤和验证范围见 [v0.1.1 版本说明](docs/releases/v0.1.1.md)，最近的变化见 [v0.1.2 版本说明](docs/releases/v0.1.2.md)。
 
 普通贴图与声音 ZIP 遵循 Minecraft 资源包格式。EXE 资源索引用 `capsule-arena-engine-resources` v1。可玩内容包和地图、AI 等扩展使用 [Capsule Arena 内容协议](https://github.com/CrabMods/CapsuleArenaCombatPort/blob/main/framework/content-protocol/SPEC.md)。唱片与手办使用各自的清单。
 

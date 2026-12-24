@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from .portraits import write_portraits
 from .client_resources import build_resource_pack, zip_resource_pack
 from .collectibles import package_prepared, write_jukebox_pack
+from .match_music import write_match_music
 from .engine_resources import read_engine_resources
 
 REPO = Path(__file__).resolve().parents[1]
@@ -228,6 +229,11 @@ def main() -> None:
     jukebox.add_argument("--client", type=Path, required=True)
     jukebox.add_argument("--playlist", type=Path, required=True)
     jukebox.add_argument("--namespace", required=True)
+    music = commands.add_parser("match-music", help="convert local client music for rooms, battles and results")
+    music.add_argument("--client", type=Path, required=True)
+    music.add_argument("--plan", type=Path, required=True, help="track assignment JSON, see docs/match-music.md")
+    music.add_argument("--output", type=Path, required=True, help="new resource pack directory")
+    music.add_argument("--identity", type=Path, help="optional alternate Capsule Arena content identity")
     collectibles = commands.add_parser("collectibles", help="package prepared frozen figures and jukebox resources")
     collectibles.add_argument("--prepared", type=Path, required=True)
     for command in (jukebox, collectibles):
@@ -255,6 +261,15 @@ def main() -> None:
             table = export_engine(args.client, args.output)
             print(json.dumps({group: len(table[group]) for group in ("sounds", "effects", "models", "textures", "panels")},
                              sort_keys=True))
+        elif args.command == "match-music":
+            source = args.client.resolve(strict=True)
+            namespace, root = content_identity(args.identity.resolve(strict=True)) if args.identity else ("sdgocraft", "sdgo")
+            output = new_output(args.output, source)
+            with TemporaryDirectory(prefix=".capsulearena-music-", dir=output.parent) as directory:
+                staging = Path(directory) / "pack"
+                report = write_match_music(source, staging, args.plan, namespace, root)
+                publish(staging, output)
+                print(json.dumps({"tracks": len(report["tracks"]), "maps": report["maps"]}, sort_keys=True))
         elif args.command in ("jukebox", "collectibles"):
             source = (args.client if args.command == "jukebox" else args.prepared).resolve(strict=True)
             output = new_output(args.output, source)
